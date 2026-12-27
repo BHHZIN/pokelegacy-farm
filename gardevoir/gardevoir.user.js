@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name Gardevoir • Reposição local
-// @version 3.8.0
+// @version 3.8.1
 // @match https://pokelegacyonline.com.br/jogar*
 // @grant none
 // @run-at document-idle
@@ -83,7 +83,7 @@ const host=document.createElement('div');
 host.id='gardevoir-assistente';
 host.style.cssText='position:fixed;z-index:2147483646;right:10px;bottom:12px;max-width:calc(100vw - 24px);';
 const panel=host.attachShadow({mode:'closed'});
-panel.innerHTML='<style>:host{all:initial}section{width:264px;max-width:90vw;background:#10202b;color:#fff;font:13px/1.4 system-ui;padding:12px;border:1px solid #467173;border-radius:14px;box-shadow:0 4px 18px #0005}p{margin:6px 0;overflow-wrap:anywhere}button{cursor:pointer;background:#78efd0;color:#091b27;border:none;border-radius:7px;padding:7px 10px;font:bold 12px system-ui}button:disabled{opacity:.5}small{color:#bdd4dc}#fold{float:right;padding:2px 7px}#log{margin:8px 0}#policy{display:block;background:#163a3c;color:#95ffdf;font-weight:700;border-left:3px solid #78efd0;padding:5px 8px;border-radius:4px;overflow-wrap:anywhere}#policy[data-state=waiting]{background:#34312d;color:#ffe0a4;border-color:#eaba68}#events{max-height:105px;overflow:auto;white-space:pre-line;margin-bottom:0}input{vertical-align:middle}label{display:block}</style><section><button id="fold">−</button><b>Gardevoir · Automação 3.8.0</b><p id="state">Desligado</p><div id="detail"><small>Risco de punição por automação externa. Vendas definitivas. Compra 1.000 de cada suprimento zerado.</small><label><input id="mons" type="checkbox" checked>Vender duplicatas fracas de Gardevoir</label><label><input id="tasks" type="checkbox" checked>Missões diárias e contratos</label><label><input id="travel" type="checkbox" checked>Rotas do Diário e desvios de missão</label><label><input id="dry" type="checkbox">Só conferir estoque</label></div><div id="log" aria-label="Registro do Gardevoir"><span id="policy" role="status">Estratégia · aguardando o Diário</span><p id="events"></p></div><button id="toggle">Iniciar</button></section>';
+panel.innerHTML='<style>:host{all:initial}section{width:264px;max-width:90vw;background:#10202b;color:#fff;font:13px/1.4 system-ui;padding:12px;border:1px solid #467173;border-radius:14px;box-shadow:0 4px 18px #0005}p{margin:6px 0;overflow-wrap:anywhere}button{cursor:pointer;background:#78efd0;color:#091b27;border:none;border-radius:7px;padding:7px 10px;font:bold 12px system-ui}button:disabled{opacity:.5}small{color:#bdd4dc}#fold{float:right;padding:2px 7px}#log{margin:8px 0}#policy{display:block;background:#163a3c;color:#95ffdf;font-weight:700;border-left:3px solid #78efd0;padding:5px 8px;border-radius:4px;overflow-wrap:anywhere}#policy[data-state=waiting]{background:#34312d;color:#ffe0a4;border-color:#eaba68}#events{max-height:105px;overflow:auto;white-space:pre-line;margin-bottom:0}input{vertical-align:middle}label{display:block}</style><section><button id="fold">−</button><b>Gardevoir · Automação 3.8.1</b><p id="state">Desligado</p><div id="detail"><small>Risco de punição por automação externa. Vendas definitivas. Compra 1.000 de cada suprimento zerado.</small><label><input id="mons" type="checkbox" checked>Vender duplicatas fracas de Gardevoir</label><label><input id="tasks" type="checkbox" checked>Missões diárias e contratos</label><label><input id="travel" type="checkbox" checked>Rotas do Diário e desvios de missão</label><label><input id="dry" type="checkbox">Só conferir estoque</label></div><div id="log" aria-label="Registro do Gardevoir"><span id="policy" role="status">Estratégia · aguardando o Diário</span><p id="events"></p></div><button id="toggle">Iniciar</button></section>';
 document.body.append(host);
 const el=id=>panel.getElementById(id);
 const owner=document.createElement('p');
@@ -120,7 +120,8 @@ function paused(){
  return p && txt(p).includes(route.name) && one('.anz-pausa__voltar',p);
 }
 function active(){
- guard((!storage||globalThis.chrome?.runtime?.id)&&running && host.isConnected,'Interrompido');
+ guard(!storage||globalThis.chrome?.runtime?.id,'Extensão recarregada. Atualize a aba do jogo');
+ guard(running && host.isConnected,'Interrompido');
  guard(location.origin==='https://pokelegacyonline.com.br' && /^\/jogar\/?$/.test(location.pathname),'Página alterada');
  identity();
  guard(!all('[aria-modal=true],dialog[open],[role=dialog]').some(x=>/captcha|verificação humana|sou humano|desconectado|reconectar/i.test(txt(x))),'Verificação manual necessária');
@@ -245,19 +246,47 @@ async function transition(action){
  const restored=storage&&(await change(true))?.changed;
  try{await action()}finally{if(restored)await change(false)}
 }
-async function reachCity(){
- field();
+function expectedFainted(){
+ return all('.mt-slot').some(b=>[b.title,label(b)].some(v=>clean(v)===route.lead+' · desmaiado'));
+}
+function checkRecoveryField(recovery){
+ if(recovery){
+  active();
+  guard(atHunt()&&expectedFainted(),'Pokémon esperado não confirmado como desmaiado');
+ }else field();
+}
+async function healExpected(){
+ city();
+ if(expectedFainted()){
+  const btn=one('button[data-heal-team][title*="de graça"]');
+  guard(btn,'Cura gratuita não localizada. Confira o Pokécenter');
+  note('Curando equipe na cidade');
+  await click(btn);
+  await until(()=>!expectedFainted()&&teamSlots(route.lead).length===1,'Cura da equipe não confirmada',90000);
+ }
+ city();
+ const slots=teamSlots(route.lead);
+ guard(slots.length===1,'Equipe ambígua para '+route.lead);
+ if(one('.mt-slot.active')?.title!==route.lead+' · em campo'){
+  await click(slots[0]);
+  await until(()=>one('.mt-slot.active')?.title===route.lead+' · em campo','Pokémon não voltou ao campo',15000);
+ }
+}
+async function reachCity(recovery=false){
+ checkRecoveryField(recovery);
  note('Voltando à cidade');
  await transition(async()=>{
-  field();
+  checkRecoveryField(recovery);
   await click(one('.mt-leave'));
   await until(()=>paused()&&!atHunt(),'Não encontrei a sessão pausada',240000);
   report('Cidade confirmada');
  });
  city();
 }
-async function openCity(){
- await reachCity();
+async function openCity(recovery=false){
+ if(recovery&&paused()&&!atHunt())city();
+ else await reachCity(recovery);
+ if(recovery)await healExpected();
  const shop=()=>one('button[aria-label^="Mercado Local."]');
  if(!shop())await click(all('button.hudbar-group-btn').find(b=>txt(b)==='Comércio'));
  await click(await until(shop,'Mercado Local indisponível'));
@@ -397,24 +426,31 @@ async function transaction(kind,review,confirmed,error){
  }
  await savePlan({pending:null});
 }
-async function refill(name,price){
+async function refill(name,price,quantity=BATCH){
  note('Repondo '+name);
- const before=gold(),cost=price*BATCH;
+ const before=gold(),cost=price*quantity;
  const initial=owned(name);
  guard(low(name,initial) && before>=cost,'Saldo insuficiente ou estoque alterado');
  if(!one('.mlo-qty',item(name)))await click(one('.mlo-buy',item(name)));
- await click(await until(()=>one('[data-buyqty-set="1000"]',item(name)),'Seletor de lote indisponível'));
+ if(quantity===BATCH)await click(await until(()=>one('[data-buyqty-set="1000"]',item(name)),'Seletor de lote indisponível'));
+ else{
+  const input=one('input.mlo-qty-num',item(name));
+  guard(input&&quantity>0&&quantity<=500,'Quantidade de emergência inválida');
+  input.value=String(quantity);
+  input.dispatchEvent(new Event('input',{bubbles:true}));
+  input.dispatchEvent(new Event('change',{bubbles:true}));
+ }
  function reviewPurchase(){
  const article=item(name);
  const buy=one('.mlo-qty-confirm',article);
  if(!buy)return null;
  guard(owned(name)===initial && gold()===before && cash(txt(one('.mlo-card-price .mkt-price',article)))===price &&
-  Number(one('.mlo-qty-num',article)?.value)===BATCH && cash(txt(one('[data-buyqty-total]',article)))===cost &&
-  /^COMPRAR\s*×\s*1\.?000$/i.test(txt(buy)),'Preço ou lote de '+name+' mudou');
+  Number(one('.mlo-qty-num',article)?.value)===quantity && cash(txt(one('[data-buyqty-total]',article)))===cost &&
+  num(txt(buy).match(/^COMPRAR\s*×\s*([\d.]+)$/i)?.[1])===quantity,'Preço ou lote de '+name+' mudou');
  return buy;
  }
- await transaction('compra de '+name,reviewPurchase,()=>gold()===before-cost && owned(name)===initial+BATCH,'Compra de '+name+' não confirmada. Não vou repetir.');
- log('1.000 '+name+' −'+fmt(cost));
+ await transaction('compra de '+name,reviewPurchase,()=>gold()===before-cost && owned(name)===initial+quantity,'Compra de '+name+' não confirmada. Não vou repetir.');
+ log(fmt(quantity)+' '+name+' −'+fmt(cost));
 }
 // Única visita à vitrine por viagem de reposição. Nenhum comando de negociação.
 async function scanShinies(){
@@ -543,7 +579,7 @@ async function scanShinies(){
   }else if(problem&&running)log('Mercado shiny indisponível · '+problem);
  }
 }
-async function trip(empty,lootOnly=false){
+async function trip(empty,lootOnly=false,recovery=false){
  cycle=true;
  try{
   visits=(plan.visits||visits).filter(t=>Date.now()-t<3600000);
@@ -551,7 +587,8 @@ async function trip(empty,lootOnly=false){
   if(!lootOnly)visits.push(Date.now());
   await savePlan({visits});
   report('Indo ao mercado');
-  await openCity();
+  await openCity(recovery);
+  if(recovery)empty=supplies(identity()).filter(([name])=>low(name,owned(name)));
   report('Mercado aberto · '+fmt(gold()));
   for(const [name] of empty)guard(low(name,owned(name)),'O NPC não confirmou estoque baixo de '+name);
   for(const [name,price] of empty)guard(cash(txt(one('.mlo-card-price .mkt-price',item(name))))===price,'Preço ou lote mudou antes da venda');
@@ -564,10 +601,18 @@ async function trip(empty,lootOnly=false){
    }
   }
   await tab('buy','.mlo-card');
+  const budget=gold();
   const due=empty.reduce((n,[,price])=>n+price*BATCH,0);
-  guard(gold()>=due,'Saldo insuficiente para os lotes necessários');
-  if(due&&gold()<reserve(identity()))log('Usando a reserva para repor suprimentos');
-  for(const [name,price] of empty)await refill(name,price);
+  let orders=empty.map(([name,price])=>({name,price,quantity:BATCH}));
+  if(due>budget){
+   const revive=orders.find(o=>o.name==='Super Revive');
+   const remaining=budget-orders.filter(o=>o!==revive).reduce((sum,o)=>sum+o.price*o.quantity,0);
+   guard(revive&&remaining>=revive.price,'Saldo insuficiente para os lotes necessários');
+   revive.quantity=Math.min(500,Math.floor(remaining/revive.price));
+   log('Saldo limitado · reposição de '+fmt(revive.quantity)+' Super Revives');
+  }
+  if(due&&budget<reserve(identity()))log('Usando a reserva para repor suprimentos');
+  for(const {name,price,quantity} of orders)await refill(name,price,quantity);
   await sendWallet();
   await click(one('.mercado-local-close',store()));
   await until(()=>!market()&&paused(),'Não encontrei a rota para voltar');
@@ -1338,7 +1383,7 @@ function stop(reason,persist=true){
 // Erro transitório não desliga a automação. As preferências continuam e a
 // tentativa volta depois; só um erro duro (equipe, verificação, operação
 // pendente) guarda o desligado para você conferir antes de retomar.
-const HARD=/ambígua|divergente|Verificação manual|operação pendente|Outro ciclo|Perfil divergente|Nível não reconhecido|Página alterada|Interrompido|jogo indisponível/i;
+const HARD=/Extensão recarregada|Saldo insuficiente|Cura da equipe|Cura gratuita|ambígua|divergente|Verificação manual|operação pendente|Outro ciclo|Perfil divergente|Nível não reconhecido|Página alterada|Interrompido|jogo indisponível/i;
 function halt(reason){
  const soft=!HARD.test(reason);
  stop(reason,!soft);
@@ -1347,6 +1392,7 @@ function halt(reason){
 function arm(delay=3000){
  if(rearm)return;
  rearm=setInterval(()=>{
+  if(busy||starting)return;
   if(running){clear();return}
   if(!trainerName()||!one('.mt-slot.active')||!(routeName()||pausedRoute()))return;
   clear();
@@ -1396,6 +1442,11 @@ async function monitor(){
    await savePlan({route:route.name,since:Date.now(),home:routes[0].name,exploring:false,evaluated:0});
   }
   if(!confirmed()){
+   if(expectedFainted()&&!el('dry').checked&&!blocked()){
+    await trip([],false,true);
+    next=0;
+    return;
+   }
    const pause=paused();
    if(pause&&!atHunt()){
     note('Retomando '+route.name+' · sessão pausada');
@@ -1459,11 +1510,16 @@ if(storage)chrome.runtime.onMessage.addListener((m,s,reply)=>{
  reply({ok:true});
  trip([],true).catch(e=>{if(running)halt(e.message)}).finally(()=>{busy=false;if(running)note('Ativo · '+route.name)});
 });
+let starting=false;
 el('toggle').onclick=()=>begin(false).catch(e=>note(e.message));
 async function begin(auto){
  if(auto&&running)return;
  if(running){stop('Pelo usuário');return}
- if(busy){note('Aguarde o encerramento');return}
+ if(busy||starting){note('Aguarde o encerramento');return}
+ starting=true;
+ try{await startController(auto)}finally{starting=false}
+}
+async function startController(auto){
  const name=trainerName();
  if(!name || owner.textContent!=='Perfil · '+name){refreshOwner();note('Confira o treinador e clique em Iniciar');return}
  if(!navigator.locks){note('Sem trava de sessão. Use o Brave atualizado.');return}
@@ -1487,14 +1543,20 @@ async function begin(auto){
  running=true;next=0;lastWarning='';
  el('toggle').textContent='Parar';
  el('travel').disabled=el('tasks').disabled=el('dry').disabled=el('mons').disabled=true;
+ busy=true;
  navigator.locks.request('gardevoir-local-unica-aba',{ifAvailable:true},async lock=>{
-  if(!running)return;
-  if(!lock){stop('Outro ciclo já está ativo neste perfil',false);return}
+  if(!running){busy=false;return}
+  if(!lock){busy=false;stop('Outro ciclo já está ativo neste perfil',false);return}
   const hold=new Promise(done=>{releaseLock=done});
   try{
    active();
    const pause=paused();
-   if(pause&&!atHunt()&&!el('dry').checked){note('Retomando '+route.name+' · sessão pausada');await click(pause)}
+   if(!el('dry').checked&&expectedFainted()){
+    await trip([],false,true);
+   }else if(pause&&!atHunt()&&!el('dry').checked){
+    note('Retomando '+route.name+' · sessão pausada');
+    await click(pause);
+   }
    await until(confirmed,'Exige '+route.lead+' em campo em '+route.name,90000);
    if(storage){
     const latest=(await storage.get(key()))[key()]||{};
@@ -1502,13 +1564,13 @@ async function begin(auto){
     plan=latest;
    }
    if(!el('dry').checked)await savePlan({enabled:true,route:route.name,home:plan.route===route.name?plan.home||routes[0].name:routes[0].name,exploring:plan.route===route.name&&!!plan.exploring,since:plan.route===route.name&&Number.isFinite(plan.since)?plan.since:Date.now(),travel:el('travel').checked,tasks:el('tasks').checked,mons:el('mons').checked});
-  }catch(e){halt(e.message);return}
+  }catch(e){if(running)halt(e.message);return}finally{busy=false}
   if(!running)return;
   report('Monitor ativo · '+route.name);
   guardTimer=setInterval(monitor,4000);
   monitor();
   await hold;
- }).catch(()=>stop('Não foi possível obter a trava de sessão'));
+ }).catch(()=>{busy=false;if(running)stop('Não foi possível obter a trava de sessão')});
 };
 // A religamento não exige a rota da lista nem a caça ativa: basta o treinador,
 // o slot em campo e o nome da rota. Assim a automação volta sozinha depois de
