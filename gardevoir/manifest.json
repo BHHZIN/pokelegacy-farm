@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Gardevoir • Diário de Caça",
-  "version": "3.8.0",
+  "version": "3.8.1",
   "description": "Envia os contadores visíveis do Analisador ao Diário de Caça neste computador. Controle opcional de estoque, vendas locais, contratos e rotas.",
   "permissions": ["storage"],
   "host_permissions": ["http://127.0.0.1/*"],

@@ -116,7 +116,7 @@ test('preferências isoladas por treinador sem acesso ao código da ponte',async
 });
 test('MV3 com leitor isolado e controle opcional',()=>{
   const manifest=JSON.parse(file('manifest.json'));
-  assert.equal(manifest.version,'3.8.0');
+  assert.equal(manifest.version,'3.8.1');
   assert.equal(manifest.options_page,'painel.html');
   assert.equal(manifest.action.default_popup,undefined);
   const w=worker();w.state.open();assert.equal(w.state.opened,true);
@@ -298,7 +298,7 @@ test('atualização local exige clique real e bloqueia operação pendente',asyn
  const elements=new Map(['version','reload','reload-status','connect','disconnect','pair','status'].map(k=>[k,{append(){}}]));
  let count=0;
  const state={sales:{account:'Ana'},'hunt:Ana':{pending:'compra'}};
- const chrome={runtime:{getManifest:()=>({version:'3.8.0'}),reload(){count++}},storage:{local:{get:async k=>({[k]:state[k]})},onChanged:{addListener(){}}}};
+ const chrome={runtime:{getManifest:()=>({version:'3.8.1'}),reload(){count++}},storage:{local:{get:async k=>({[k]:state[k]})},onChanged:{addListener(){}}}};
  vm.runInNewContext(file('painel.js'),{chrome,document:{getElementById:k=>elements.get(k)},setInterval(){}});
  const click=elements.get('reload').onclick;
  await click({isTrusted:true});assert.equal(count,0);

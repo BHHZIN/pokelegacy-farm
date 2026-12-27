@@ -13,12 +13,14 @@ function setup(opts={}){
  const ops=[];
  w.navigator.locks={request:async(name,o,fn)=>fn(opts.locked?null:{name})};
  const stock={'Ultra Ball':opts.all?0:(opts.ultra??1200),'Hiper Poção':opts.full?120:0,Revive:opts.all?0:950};
+ let fainted=!!opts.fainted,selectedRecovery=!opts.fainted;
  let city=!!opts.paused,tab='',cash=opts.poor?1:900000,junk=1,sel=false,picked=false,sold=false,confirm=false,open='',count=10,clock=0;
  w.HTMLElement.prototype.getClientRects=function(){return this.isConnected?[1]:[]};
  w.setInterval=()=>1;
  w.Date.now=()=>clock;
  w.setTimeout=(fn,ms)=>{clock+=ms;queueMicrotask(fn)};
  if(opts.level===151){delete stock.Revive;stock['Super Revive']=0;cash=2500000}
+ if(opts.fainted){cash=1050000;delete stock.Revive;stock['Super Revive']=0;stock['Hiper Poção']=0;}
  if(opts.real){stock['Super Revive']=934;cash=240000}
  const prices={'Ultra Ball':90,'Hiper Poção':opts.bad?65:55,Revive:250,'Super Revive':1500};
  const mon=(id,iv,stars,name='Gardevoir',shiny=0,locked=false,team=false)=>'<article><button class="mlp-card-select" aria-label="'+name+(team?', no time':'')+'" data-heathersel="'+id+'" aria-pressed="'+(picked&&id===1)+'"><span class="mlp-name">'+name+'</span><b data-tip-dex="282" data-tip-shiny="'+shiny+'"></b><span class="mlp-iv-row"><b>'+iv+'%</b></span><span class="mlp-stars">'+'★'.repeat(stars)+'☆'.repeat(5-stars)+'</span><b class="mlp-price">$100</b></button><button class="mlp-salelock" aria-pressed="'+locked+'"></button></article>';
@@ -28,9 +30,9 @@ function setup(opts={}){
    return '<div class="helper-card"><input checked type="checkbox" id="'+id+'"><header class="helper-head">'+name+'</header><button class="helper-tile sel" title="'+name+' — '+stock[name].toLocaleString('pt-BR')+'x '+(i?'na mochila':'bola padrão')+'"></button></div>';
   }).join('');
   let chain='<input type="checkbox" checked id="hpShinyEnabled"><input id="hpAutoSwapBall" type="checkbox" '+(opts.noSwap?'':'checked')+'><button class="helper-tile" title="Legacy Ball — 0x — bola dos shinies"></button><ol class="hsq-list"><li class="hsq-row" data-hp-swap-row="ultra_ball"><span class="hsq-num">1</span><input type="checkbox" checked></li></ol>';
-  let html='<button class="gba-plate" aria-label="'+(opts.name||'TreinadorDemo')+'. Nível '+(opts.level||145)+'"></button><button class="mt-slot active" title="Gengar · em campo"></button>';
+  let html='<button class="gba-plate" aria-label="'+(opts.name||'TreinadorDemo')+'. Nível '+(opts.level||145)+'"></button>'+(selectedRecovery?'<button class="mt-slot active" title="Gengar · em campo"></button>':'<button class="mt-slot active" title="Aggron · em campo"></button><button class="mt-slot" title="Gengar'+(fainted?' · desmaiado':'')+'">Gengar</button>');
   if(!city)html+='<div class="hunt-dock pl-window"></div><div class="hunt-area-chip">📍 '+(opts.wrong?'Mina de Ferro':route)+'</div><button class="mt-leave">sair</button><button aria-label="Poke Helper. Configura">abrir</button>'+(open==='helper'?helper.replace('</div>',chain+'</div>')+'<button class="helper-close">fechar</button>':'');
-  else html+='<section class="anz-pausa">'+route+'<button class="anz-pausa__voltar">retomar</button></section><button aria-label="Mercado Local. Compre">loja</button>';
+  else html+='<section class="anz-pausa">'+route+'<button class="anz-pausa__voltar">retomar</button></section><button aria-label="Mercado Local. Compre">loja</button>'+(opts.fainted?'<button data-heal-team title="Cura do time, de graça">curar</button>':'');
   if(tab){
    html+='<section class="mercado-local"><b id="mercadoLocalTitle">Mercado Local</b><span class="mkt-wallet-cash"><b>'+money(cash)+'</b></span><button class="mercado-local-close">sair npc</button>'+['buy','sell','pokemon'].map(t=>'<button data-localtab="'+t+'" aria-current="'+(t===tab)+'">'+t+'</button>').join('');
    if(tab==='buy')html+=Object.keys(stock).map(n=>'<article class="mlo-card"><h4 class="mlo-card-name">'+n+'</h4><span class="mlo-card-price"><b class="mkt-price">'+money(prices[n])+'</b></span><span class="mlo-card-owned">'+(stock[n]?'<b>'+stock[n]+'</b>':'você não tem nenhuma')+'</span><button class="mlo-buy">'+n+'</button>'+(open===n?'<div class="mlo-qty"><button data-buyqty-set="1000">mil</button><input class="mlo-qty-num" value="'+count+'"><b data-buyqty-total>'+money(count*prices[n])+'</b><button class="mlo-qty-confirm">COMPRAR ×'+count+'</button></div>':'')+'</article>').join('');
@@ -57,11 +59,20 @@ function setup(opts={}){
   if(t==='Vender 1'){sold=true;confirm=false;cash+=100}
   if(b.matches('.mlo-buy'))open=t;
   if(t==='mil')count=1000;
-  if(t==='COMPRAR ×1000'&&!opts.lost){cash-=prices[open]*1000;stock[open]+=1000}
+  if(t==='curar'){fainted=false;}
+  if(t==='Gengar'&&!fainted){selectedRecovery=true;}
+  if(/^COMPRAR ×\d+$/.test(t)&&!opts.lost){cash-=prices[open]*count;stock[open]+=count}
   if(t==='sair npc')tab='';
   if(t==='retomar')city=false;
   render();
  };
+ game.addEventListener('input',e=>{
+  if(e.target.matches('.mlo-qty-num')){
+   count=Number(e.target.value);
+   game.querySelector('[data-buyqty-total]').textContent=money(count*prices[open]);
+   game.querySelector('.mlo-qty-confirm').textContent='COMPRAR ×'+count;
+  }
+ });
  render();
  w.recordPending=kind=>{
   w.pending=kind;
@@ -197,7 +208,7 @@ test('recusa substituição de item mesmo com o mesmo total',async()=>{
  const {dom,run,ops}=setup({partial:true,swap:true});
  try{await run();assert.ok(!ops.some(x=>/^vender por/i.test(x)))}finally{dom.window.close()}
 });
-test('nível 151 com rastreador aberto e 239.634 gold repõe apenas a cura',async()=>{
+test('nível 151 com rastreador aberto e 240.000 gold repõe apenas a cura',async()=>{
  const {dom,run,ops,stock}=setup({level:151,real:true,ultra:1844});
  try{
   dom.window.document.body.insertAdjacentHTML('beforeend','<div class="rl-dock pl-window">Rastreador Shiny Mudkip</div>');
@@ -277,3 +288,15 @@ for(const vitrine of ['ok','atraso']){
   }finally{dom.window.close()}
  });
 }
+
+test('time desmaiado na cidade recupera o líder e repõe o revive em lote menor sem repetir a compra',async()=>{
+ const {dom,run,ops,stock}=setup({paused:true,fainted:true,level:151});
+ try{
+  assert.match(await run(),/Ativo/);
+  assert.equal(stock['Super Revive'],500);
+  assert.equal(stock['Hiper Poção'],1000);
+  assert.equal(ops.filter(x=>x==='COMPRAR ×500').length,1);
+  assert.ok(ops.indexOf('curar')<ops.indexOf('retomar'));
+  assert.ok(ops.indexOf('COMPRAR ×500')<ops.indexOf('retomar'));
+ }finally{dom.window.close()}
+});
