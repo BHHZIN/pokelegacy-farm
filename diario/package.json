@@ -1,0 +1,37 @@
+{
+ "name": "diario-de-caca",
+ "version": "2.17.0",
+ "private": true,
+ "type": "module",
+ "scripts": {
+  "predev": "node scripts/ocr.mjs",
+  "dev": "vite --host 127.0.0.1 --port 1490 --strictPort",
+  "prebuild": "node scripts/ocr.mjs",
+  "build": "tsc --noEmit && vite build",
+  "pretest": "node scripts/ocr.mjs",
+  "test": "vitest run",
+  "tauri": "tauri",
+  "desktop": "tauri build --bundles nsis"
+ },
+ "dependencies": {
+  "@fontsource-variable/inter": "^5.2.5",
+  "@fontsource-variable/manrope": "^5.2.5",
+  "@tauri-apps/api": "^2.8.0",
+  "@tesseract.js-data/por": "^1.0.0",
+  "lucide-react": "^0.562.0",
+  "react": "^19.2.0",
+  "react-dom": "^19.2.0",
+  "tesseract.js": "^6.0.1"
+ },
+ "devDependencies": {
+  "@tauri-apps/cli": "^2.8.0",
+  "@types/node": "^24.0.0",
+  "@types/react": "^19.0.0",
+  "@types/react-dom": "^19.0.0",
+  "@vitejs/plugin-react": "^5.1.0",
+  "playwright-core": "^1.61.1",
+  "typescript": "~5.9.3",
+  "vite": "^7.2.0",
+  "vitest": "^4.0.0"
+ }
+}

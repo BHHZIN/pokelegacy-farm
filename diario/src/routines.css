@@ -1,0 +1,6 @@
+.routine-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid #dce6ee}
+.routine-row small{display:block;margin-top:4px;line-height:1.45}
+.routine-row button{min-width:92px;justify-content:center}
+.routine-row button[aria-pressed=true]{background:#e3f6ee;color:#04634f;border-color:#acd8c7}
+.routines .fields>*{min-width:0}
+.routines input,.routines select{max-width:100%}

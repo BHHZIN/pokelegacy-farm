@@ -1,0 +1,35 @@
+.ms-page{scroll-margin-top:28px}
+.ms-page :is(p,h2,h3){margin:0}
+.ms-page :is(p,small){line-height:1.55}
+.ms-page .ms-check{display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:13px;font-weight:500;color:var(--ink);width:auto}
+.ms-check input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);margin:0;cursor:pointer}
+.ms-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.ms-grid .ms-counter{padding:16px;display:flex;gap:12px;align-items:center}
+.ms-counter strong{display:block;font-variant-numeric:tabular-nums;font-size:22px}
+.ms-icon{background:var(--soft);color:var(--accent);display:grid;place-items:center;min-width:36px;height:36px;border-radius:12px}
+.ms-counter:nth-child(2) .ms-icon{color:#2e5ba6;background:#e9f0ff}
+.ms-counter:nth-child(3) .ms-icon{color:#9b5411;background:#fff2de}
+.ms-counter:nth-child(4) .ms-icon{color:#6650ab;background:#efeafd}
+.ms-page .ms-presets{display:flex;flex-wrap:wrap;gap:7px;margin:13px 0}
+.ms-page .ms-group{margin:12px 0}
+.ms-presets button{font-size:12px}
+.ms-page .ms-hint{padding:12px;background:var(--soft);color:var(--accent);border-radius:10px;font-size:13px;line-height:1.5}
+.ms-page .ms-caution{color:#70451b;background:#fff3df}
+.ms-page .ms-warning{color:var(--danger);font-weight:600}
+.ms-editor{border-top:2px solid var(--accent)}
+.ms-task{display:grid;gap:10px;padding:17px 0 12px;border-top:1px solid var(--line)}
+.ms-list header{padding-bottom:12px}
+.ms-task:last-child{padding-bottom:0}
+.ms-task .row{gap:6px}
+.ms-task strong{overflow-wrap:anywhere}
+.ms-task button{padding:8px 10px;font-size:12px}
+.ms-progress{display:flex;align-items:center;flex-wrap:wrap;gap:9px;color:var(--muted);font-size:13px}
+.ms-progress progress{height:7px;border:0;background:var(--line);border-radius:8px;min-width:64px;flex:1;overflow:hidden;accent-color:var(--accent)}
+.ms-progress progress::-webkit-progress-bar{background:var(--line)}
+.ms-progress progress::-webkit-progress-value{background:var(--accent);border-radius:8px}
+.ms-progress b{font-variant-numeric:tabular-nums}
+.ms-history{justify-self:start}
+.ms-editor .ms-count{width:95px}
+.ms-editor .row:has(.ms-count){align-items:end}
+@media(max-width:870px){.ms-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:490px){.ms-grid .ms-counter{display:block;padding:12px}.ms-counter .ms-icon{display:none}}

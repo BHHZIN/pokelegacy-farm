@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "Gardevoir • Diário de Caça",
+  "version": "3.8.0",
+  "description": "Envia os contadores visíveis do Analisador ao Diário de Caça neste computador. Controle opcional de estoque, vendas locais, contratos e rotas.",
+  "permissions": ["storage"],
+  "host_permissions": ["http://127.0.0.1/*"],
+  "background": {"service_worker": "ponte.js"},
+  "action": {
+    "default_title": "Abrir Diário de Caça • Pareamento"
+  },
+  "options_page": "painel.html",
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; connect-src http://127.0.0.1:34761"
+  },
+  "content_scripts": [{
+    "matches": ["https://pokelegacyonline.com.br/jogar*"],
+    "js": ["leitor.js", "mercado.js", "gardevoir.user.js"],
+    "run_at": "document_idle"
+  }]
+}

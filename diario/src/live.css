@@ -1,0 +1,28 @@
+.live .live-top{padding:24px}
+.live .timer{font-size:clamp(28px,3vw,42px);font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.live .timer span{font-size:18px;color:var(--muted);font-weight:500}
+.live .fields strong{font-size:20px;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.live .steps{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:8px 0 10px}
+.live .steps div{height:9px;border-radius:8px;background:#deebe9;overflow:hidden}
+.live .steps i{display:block;height:100%;background:var(--accent);transition:width .4s}
+.live .live-ok,.live .live-hint{background:var(--soft);color:#146050;padding:11px 15px;border-radius:10px;font-weight:550}
+.live .live-hint{background:#fff7e4;color:#7b500a}
+.liveGrid{display:grid;grid-template-columns:1.05fr 1fr;gap:16px;align-items:start}
+.live .slot{display:grid;grid-template-columns:36px 1fr 20px;gap:12px;padding:10px;border:1px solid var(--line);border-radius:10px;align-items:center}
+.live .slot>span{border-radius:100%;font-weight:700;width:35px;height:35px;display:grid;place-items:center;background:#f2f6fa}
+.live .slot svg{color:var(--muted)}
+.live .selected{border-color:#95d7c5;background:#ecfaf5}
+.live .selected span{background:var(--accent);color:#fff}
+.live .pairCode{letter-spacing:.15em;font-size:19px;font-family:monospace}
+button.currentLive{background:#def8ec;border:0;color:var(--accent);display:flex;width:100%;font-size:12px;padding:8px;gap:3px;justify-content:space-between;margin-bottom:8px}
+@media(max-width:1010px){button.currentLive span{display:none}.liveGrid{grid-template-columns:1fr}}
+.policy{display:grid;gap:13px}
+.policy .choices{display:flex;flex-wrap:wrap;gap:7px}
+.policy .choices button[aria-pressed=true]{background:var(--accent);color:white;border-color:var(--accent)}
+.policyBar{display:flex;height:7px;border-radius:6px;overflow:hidden;gap:2px}
+.policyBar i{transition:width .35s;flex-shrink:1}
+.policy strong{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px}
+.policy strong i{height:9px;width:9px;border-radius:50%}
+.policyBar i:first-child,.policy strong:first-child i{background:#00876b}
+.policyBar i:nth-child(2),.policy strong:nth-child(2) i{background:#9856d3}
+.policyBar i:nth-child(3),.policy strong:nth-child(3) i{background:#3b82ca}

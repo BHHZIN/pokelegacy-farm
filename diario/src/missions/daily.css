@@ -1,0 +1,37 @@
+.day-view,.day-card,.day-target,.day-confirm{display:grid;gap:14px;min-width:0}
+.day-view h2{font-size:21px}
+.day-grid,.day-pass-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.day-view .day-card{padding:19px 20px;align-content:start;grid-template-rows:auto 1fr}
+.day-view h3,.day-target small{display:flex;gap:9px;align-items:center}
+.day-view .day-card h3{font-size:18px}
+.day-card p{color:var(--muted);font-size:13px}
+.day-icon{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:#a04421;background:#fff0e6}
+.capture .day-icon{color:#2a61ae;background:#eaf2ff}
+.day-state{background:#fff4da;color:#85520a;border-radius:7px;font-size:12px;font-weight:650;padding:5px 9px}
+.day-state.active{background:var(--soft);color:var(--accent)}
+.day-levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.day-levels button{display:grid;gap:3px;padding:10px 4px;text-align:center;font-size:14px}
+.day-levels small{font-weight:450;font-size:12px}
+.day-levels button:hover:not(:disabled),.day-levels button[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:var(--soft)}
+.day-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.day-foot .textLink{padding:3px}
+.day-confirm{background:#f2f8f7;padding:12px;border-radius:10px;gap:8px}
+.day-target{gap:8px}
+.day-target>strong{font-size:18px;overflow-wrap:anywhere}
+.day-meter{display:flex;align-items:center;gap:12px;font-size:12px;font-variant-numeric:tabular-nums}
+.day-meter strong{white-space:nowrap}
+.day-meter progress{flex:1;min-width:0;width:100%;height:7px;appearance:none;border:0;background:#e6edf4;border-radius:6px;overflow:hidden;accent-color:#00836d}
+.day-meter progress::-webkit-progress-bar{background:#e6edf4}
+.day-meter progress::-webkit-progress-value{background:#00836d;border-radius:6px}
+.day-pass-list{margin-top:12px;gap:12px 26px}
+.day-entry{display:grid;grid-template-columns:20px minmax(0,1fr);gap:4px 8px;align-items:start;border-top:1px solid var(--line);padding-top:12px}
+.day-entry>svg{margin-top:2px;color:#986211}
+.day-entry.complete>svg{color:var(--accent)}
+.day-entry small{display:block}
+.day-entry .day-meter{grid-column:2}
+.day-entry b{font-size:13px}
+.day-pass h3 svg{color:#9a610a}
+.ms-page .ms-manual{padding:14px 18px}
+.ms-manual[open]>summary{margin-bottom:15px}
+.ms-manual>summary{font-size:14px}
+@media(max-width:1010px){.day-grid,.day-pass-list{grid-template-columns:1fr}}

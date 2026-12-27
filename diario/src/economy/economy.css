@@ -1,0 +1,58 @@
+.econ { min-width:0; font-variant-numeric:tabular-nums }
+.econ .econ-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.econ .econ-kpi{min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:8px;background:var(--paper);border:1px solid var(--line);padding:16px;border-radius:15px}
+.econ .econ-kpi strong{font-size:clamp(1.22rem,1.7vw,1.65rem);line-height:1.22;letter-spacing:-.04em;overflow-wrap:anywhere}
+.econ .econ-kpi small{font-size:.76rem;line-height:1.45;color:var(--muted)}
+.econ .econ-kpi .row {font-size:.83rem;font-weight:600;color:var(--muted)}
+.econ .econ-kpi .row svg{color:var(--accent)}
+.econ .econ-kpi.emph{background:var(--soft);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 20%, transparent)}
+.econ .econ-kpi.emph .row,.econ .econ-kpi.emph small{color:var(--accent)}
+.econ .econ-tabs{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.econ .econ-tabs button{padding:9px 13px;color:var(--muted);border:1px solid transparent;box-shadow:none;background:transparent;font-size:.85rem}
+.econ .econ-tabs button[aria-pressed=true]{border-color:var(--line);background:var(--paper);color:var(--ink);box-shadow:0 2px 4px #16263207}
+.econ .econ-hint{background:var(--soft);color:var(--accent);border-radius:10px;padding:12px 14px;font-size:.86rem;line-height:1.55}
+.econ .econ-hint.warn,.econ .warn{color:#845018;background:#fff5e4}
+.econ .econ-hint.bad{background:#fff1f1;color:var(--danger)}
+.econ .econ-good{color:var(--accent);font-weight:650}
+.econ .econ-negative{color:var(--danger);font-weight:600}
+.econ .econ-card{display:grid;gap:15px;min-width:0}
+.econ .econ-card h2,.econ .econ-card h3,.econ .econ-card p{margin:0}
+.econ .econ-card .between h2,.econ .econ-card h3{display:flex;gap:8px;align-items:center}
+.econ .econ-card h2 svg,.econ .econ-card h3 svg{color:var(--accent);flex:none}
+.econ .econ-card table{font-size:.86rem}
+.econ .econ-card td:not(:first-child),.econ .econ-card th:not(:first-child){text-align:right}
+.econ .econ-card th:first-child,.econ .econ-card td:first-child{text-align:left}
+.econ .econ-card td small{display:block;color:var(--muted);margin-top:3px}
+.econ .econ-card td b{font-weight:600}
+.econ .econ-card td button{padding:6px 10px;min-height:0;font-size:.8rem;white-space:nowrap}
+.econ .econ-form{display:grid;gap:14px}
+.econ .econ-form input,.econ .econ-form select,.econ .econ-card input,.econ .econ-card select{max-width:100%;min-width:0}
+.econ .econ-card label{min-width:0}
+.econ label.econ-check{display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500}
+.econ label.econ-check input{width:16px;height:16px;margin:0;accent-color:var(--accent)}
+.econ .econ-divider{height:1px;background:var(--line)}
+.econ .econ-empty{padding:24px 4px;text-align:center;color:var(--muted);font-size:.91rem}
+.econ .econ-meta{font-size:.8rem;color:var(--muted);line-height:1.5}
+.econ .econ-qty{display:inline-flex;align-items:center;gap:5px}
+.econ .econ-rating{font-size:.78rem;font-weight:600;color:var(--accent)}
+.econ .econ-detail{border-top:1px solid var(--line);padding-top:12px}
+.econ .econ-detail>summary{font-size:.86rem;font-weight:600;color:var(--ink);cursor:pointer;overflow-wrap:anywhere}
+.econ .econ-detail[open]>summary{margin-bottom:12px}
+.econ .econ-ledger{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.econ .econ-ledger .econ-icon{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--soft);color:var(--accent)}
+.econ .econ-ledger div{min-width:0;overflow-wrap:anywhere}
+.econ .econ-ledger div:last-child{text-align:right}
+.econ .econ-ledger details{max-width:100%;overflow-wrap:anywhere}
+.econ .econ-ledger summary{cursor:pointer;font-size:.87rem;font-weight:600}
+.econ .econ-ledger small{display:block;color:var(--muted);line-height:1.6;font-size:.77rem}
+.econ .econ-ledger strong{display:block;font-size:.9rem}
+.econ .econ-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.econ .econ-bar{height:6px;border-radius:4px;background:var(--line);overflow:hidden}
+.econ .econ-bar>div{height:100%;background:var(--accent)}
+.econ .econ-qty input[type=number]{max-width:86px}
+.econ .econ-pane{padding:13px;border:1px solid var(--line);border-radius:12px;min-width:0;display:grid;gap:10px}
+.econ .econ-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,305px),1fr));gap:12px}
+.econ .econ-value{font-weight:700;font-size:1rem}
+.econ .econ-item{white-space:normal;min-width:135px;overflow-wrap:anywhere}
+.econ .econ-caption{font-size:.72rem;letter-spacing:.08em;font-weight:700;text-transform:uppercase;color:var(--muted)}
+@media(max-width:640px){.econ .econ-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.econ .econ-kpi{padding:12px}.econ .econ-kpi strong{font-size:1.15rem}.econ .econ-ledger .econ-icon{display:none}.econ .econ-ledger{grid-template-columns:1fr auto}.econ .econ-tabs button{padding:7px}}

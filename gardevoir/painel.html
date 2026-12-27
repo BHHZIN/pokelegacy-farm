@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Diário de Caça</title>
+  <style>
+    *{box-sizing:border-box}
+    html{background:#edf4f6}
+    body{margin:5vh auto;padding:26px;width:min(460px,96vw);background:#fff;border:1px solid #d3e2e6;border-radius:18px;color:#13283a;font:15px/1.5 "Segoe UI",sans-serif}
+    h1{font-size:21px;letter-spacing:-.6px;margin:0 0 8px}
+    p{margin:6px 0 13px}
+    .eyebrow{color:#007461;text-transform:uppercase;font-size:10px;font-weight:700;letter-spacing:2px}
+    label{font-weight:600}
+    form{display:grid;gap:9px}
+    input,button{font:inherit;border-radius:8px;padding:9px 11px;border:1px solid #b9cbd4}
+    input{width:100%;font:17px monospace;letter-spacing:4px}
+    button{font-weight:600;cursor:pointer;background:white;color:#173047}
+    button.primary{background:#006b56;color:white;border-color:#006b56}
+    #status{border-radius:8px;background:#fff;border:1px solid #d7e3ec;padding:10px 12px;margin:12px 0;overflow-wrap:anywhere}
+    #status.ok{background:#e0f7ed;color:#005f49}
+    #status.warn{background:#fff4d8;color:#684100;border-color:#edc671}
+    small{display:block;color:#50647a;margin-top:7px}
+    [hidden]{display:none}
+  </style>
+</head>
+<body>
+  <div class="eyebrow">Gardevoir · Monitor e automação opcional</div>
+  <h1>Diário de Caça</h1>
+  <details style="margin-bottom:12px">
+    <summary id="version" style="cursor:pointer">Versão e atualização</summary>
+    <p>Use após atualizar a pasta local. Aguarde o fim de compras, vendas ou viagens. Depois, atualize a aba do jogo para usar a versão nova.</p>
+    <button id="reload" type="button">Recarregar Gardevoir</button>
+    <small id="reload-status" role="status"></small>
+  </details>
+  <p>No Diário, abra <b>Ao vivo → Mostrar código</b>. Após conectar, volte à aba do jogo, recarregue-a se necessário e deixe o Analisador aberto.</p>
+  <form id="pair">
+    <label for="code">Código de oito caracteres</label>
+    <input id="code" type="password" autocomplete="off" spellcheck="false" minlength="8" maxlength="8" pattern="[a-fA-F0-9]{8}" required>
+    <button class="primary" type="submit" id="connect">Conectar</button>
+  </form>
+  <div id="status" aria-live="polite">Conferindo conexão…</div>
+  <button type="button" id="disconnect" hidden>Desconectar</button>
+  <small>Funciona em segundo plano enquanto o Brave e o jogo atualizam o painel. Uma aba suspensa pode interromper a leitura. O monitor verifica os contadores de novo ao retomar.</small>
+  <small>Após instalar ou atualizar, recarregue a aba do jogo. Para mais detalhes, expanda o extrato, a cura e a captura.</small>
+  <small>O código fica neste perfil do Brave. O Diário recebe os contadores, o saldo, os objetivos e as ofertas shiny visíveis do seu treinador. O botão Iniciar no jogo habilita ações automáticas por treinador. Esc interrompe. As regras do jogo proíbem automação externa.</small>
+  <h2>Mercado local</h2>
+  <button id="separate">Separar jogo em janela minimizada</button>
+  <label><input type="checkbox" id="transition" style="width:auto"> Restaurar a janela exclusiva do jogo sem pedir foco nas transições e minimizar novamente</label>
+  <button id="common">Vender apenas sobras comuns e voltar</button>
+  <small id="result"></small>
+  <div id="sales" style="font:13px/1.45 system-ui;white-space:pre-line"></div>
+  <script src="painel.js"></script>
+</body>
+</html>
